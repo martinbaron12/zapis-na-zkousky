@@ -10,14 +10,18 @@ export function AddInvitesForm({ examId, canSend }: { examId: string; canSend: b
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="examId" value={examId} />
+      <label htmlFor="invite-emails" className="block text-sm font-medium text-zinc-900">
+        Pozvat žáky
+      </label>
       <Textarea
+        id="invite-emails"
         name="emails"
         rows={6}
         required
-        aria-label="E-maily studentů"
-        placeholder={"E-maily (jeden na řádek, nebo oddělené čárkou)"}
+        placeholder={"jan.novak@gmail.com\npetra.svobodova@gmail.com"}
         className="font-mono text-xs"
       />
+      <p className="text-xs text-zinc-500">Jeden e-mail na řádek, nebo oddělené čárkou.</p>
       <label className="flex items-center gap-2 py-1 text-sm text-zinc-700">
         <input type="checkbox" name="sendNow" defaultChecked={canSend} disabled={!canSend} className="size-4 rounded border-zinc-300" />
         Hned poslat pozvánku
