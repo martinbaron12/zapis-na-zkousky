@@ -10,7 +10,10 @@ function list(value: string | undefined): string[] {
 /** Veřejná URL aplikace (bez lomítka na konci) – používá se v e-mailech. */
 export function appUrl(): string {
   const explicit = process.env.APP_URL?.trim();
-  if (explicit) return explicit.replace(/\/+$/, "");
+  if (explicit) {
+    const withScheme = /^https?:\/\//i.test(explicit) ? explicit : `https://${explicit}`;
+    return withScheme.replace(/\/+$/, "");
+  }
   if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   }
