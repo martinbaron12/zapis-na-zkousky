@@ -1,0 +1,13 @@
+/** Kód chyby Postgresu – Drizzle obaluje původní chybu do `cause`. */
+export function pgErrorCode(err: unknown): string | undefined {
+  let current: unknown = err;
+  for (let i = 0; i < 5 && current; i++) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return code;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return undefined;
+}
+
+export const isUniqueViolation = (err: unknown) => pgErrorCode(err) === "23505";
+export const isForeignKeyViolation = (err: unknown) => pgErrorCode(err) === "23503";
