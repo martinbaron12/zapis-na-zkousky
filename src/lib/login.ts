@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, gt, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { examInvites, loginTokens, users } from "@/db/schema";
 import { adminEmails, allowedEmailDomains, appUrl } from "./config";
@@ -11,8 +11,6 @@ import { loginCodeEmail } from "./email/templates";
 const CODE_TTL_MS = 15 * 60_000;
 const MAX_ATTEMPTS = 5;
 const RESEND_COOLDOWN_MS = 30_000;
-const MAX_PER_EMAIL_PER_HOUR = 6;
-const MAX_PER_IP_PER_HOUR = 30;
 
 /** Jen pro lokální vývoj bez e-mailu: poslední kód podle e-mailu (zobrazí se na stránce). */
 function devCodes(): Map<string, string> {
@@ -64,7 +62,6 @@ export async function requestLoginCode(rawEmail: string, ip: string | null, next
   }
 
   const now = Date.now();
-  const hourAgo = new Date(now - 3_600_000);
 
   const [recent] = await db
     .select({ createdAt: loginTokens.createdAt })
@@ -75,23 +72,6 @@ export async function requestLoginCode(rawEmail: string, ip: string | null, next
   if (recent && now - recent.createdAt.getTime() < RESEND_COOLDOWN_MS) {
     const wait = Math.ceil((RESEND_COOLDOWN_MS - (now - recent.createdAt.getTime())) / 1000);
     return { ok: false, error: `Kód jsme právě poslali. Nový si můžete vyžádat za ${wait} s.` };
-  }
-
-  const [{ value: perEmail }] = await db
-    .select({ value: count() })
-    .from(loginTokens)
-    .where(and(eq(loginTokens.email, email), gt(loginTokens.createdAt, hourAgo)));
-  if (perEmail >= MAX_PER_EMAIL_PER_HOUR) {
-    return { ok: false, error: "Příliš mnoho pokusů. Zkuste to znovu za hodinu." };
-  }
-  if (ip) {
-    const [{ value: perIp }] = await db
-      .select({ value: count() })
-      .from(loginTokens)
-      .where(and(eq(loginTokens.ip, ip), gt(loginTokens.createdAt, hourAgo)));
-    if (perIp >= MAX_PER_IP_PER_HOUR) {
-      return { ok: false, error: "Příliš mnoho pokusů z této sítě. Zkuste to později." };
-    }
   }
 
   const code = randomCode();
