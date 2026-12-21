@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* Minimalistická neutrální paleta. */
 @theme {
   --color-brand-50: #f4f4f5;
   --color-brand-100: #e4e4e7;
@@ -16,12 +14,171 @@
   --color-brand-900: #09090b;
 }
 
+/*
+ * Vzhledy. Každý nastaví jen pár parametrů; z nich se přepočítá šedá škála
+ * (zinc-*), papír (white), akcent (brand-*), písma, zaoblení a velikost písma.
+ * Komponenty používají běžné Tailwind třídy, takže se změní celá aplikace.
+ */
+[data-theme] {
+  /* parametry – výchozí hodnoty, jednotlivé vzhledy je přepíšou */
+  --nh: 286; /* odstín šedé */
+  --nc: 0.006; /* sytost šedé */
+  --paper-l: 1;
+  --accent: oklch(0.21 0.006 286);
+  --body-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --heading-font: var(--body-font);
+  --r: 1;
+  --fs: 1;
+  --ht: -0.025em;
+  --hw: 700;
+
+  --color-zinc-50: oklch(0.985 calc(var(--nc) * 0.4) var(--nh));
+  --color-zinc-100: oklch(0.967 calc(var(--nc) * 0.55) var(--nh));
+  --color-zinc-200: oklch(0.92 calc(var(--nc) * 0.7) var(--nh));
+  --color-zinc-300: oklch(0.871 calc(var(--nc) * 0.8) var(--nh));
+  --color-zinc-400: oklch(0.705 var(--nc) var(--nh));
+  --color-zinc-500: oklch(0.552 var(--nc) var(--nh));
+  --color-zinc-600: oklch(0.442 var(--nc) var(--nh));
+  --color-zinc-700: oklch(0.37 calc(var(--nc) * 0.95) var(--nh));
+  --color-zinc-800: oklch(0.274 calc(var(--nc) * 0.9) var(--nh));
+  --color-zinc-900: oklch(0.21 calc(var(--nc) * 0.85) var(--nh));
+  --color-zinc-950: oklch(0.141 calc(var(--nc) * 0.8) var(--nh));
+  --color-white: oklch(var(--paper-l) calc(var(--nc) * 0.3) var(--nh));
+
+  --color-brand-50: color-mix(in oklch, var(--accent) 7%, white);
+  --color-brand-100: color-mix(in oklch, var(--accent) 14%, white);
+  --color-brand-200: color-mix(in oklch, var(--accent) 28%, white);
+  --color-brand-500: color-mix(in oklch, var(--accent) 85%, white);
+  --color-brand-600: var(--accent);
+  --color-brand-700: color-mix(in oklch, var(--accent) 80%, black);
+  --color-brand-900: color-mix(in oklch, var(--accent) 55%, black);
+
+  --radius-sm: calc(0.25rem * var(--r));
+  --radius-md: calc(0.375rem * var(--r));
+  --radius-lg: calc(0.5rem * var(--r));
+  --radius-xl: calc(0.75rem * var(--r));
+  --radius-2xl: calc(1rem * var(--r));
+
+  --text-xs: calc(0.75rem * var(--fs));
+  --text-sm: calc(0.875rem * var(--fs));
+  --text-base: calc(1rem * var(--fs));
+  --text-lg: calc(1.125rem * var(--fs));
+
+  --tracking-tight: var(--ht);
+  --font-weight-bold: var(--hw);
+
+  font-family: var(--body-font);
+  color: var(--color-zinc-900);
+}
+
+[data-theme="aula"] {
+  --nh: 250;
+  --nc: 0.012;
+  --accent: oklch(0.33 0.07 252);
+  --heading-font: var(--font-baskerville), Georgia, serif;
+  --r: 0.8;
+  --ht: -0.01em;
+}
+
+[data-theme="pergamen"] {
+  --nh: 80;
+  --nc: 0.022;
+  --paper-l: 0.995;
+  --accent: oklch(0.38 0.12 15);
+  --body-font: var(--font-source-serif), Georgia, serif;
+  --heading-font: var(--font-garamond), Georgia, serif;
+  --r: 0.6;
+  --ht: 0em;
+  --hw: 600;
+}
+
+[data-theme="knihovna"] {
+  --nh: 150;
+  --nc: 0.012;
+  --accent: oklch(0.36 0.06 162);
+  --heading-font: var(--font-cormorant), Georgia, serif;
+  --r: 0.7;
+  --ht: 0em;
+}
+
+[data-theme="archiv"] {
+  --nh: 65;
+  --nc: 0.03;
+  --paper-l: 0.993;
+  --accent: oklch(0.41 0.07 55);
+  --body-font: var(--font-spectral), Georgia, serif;
+  --heading-font: var(--font-spectral), Georgia, serif;
+  --r: 0.4;
+  --ht: 0em;
+  --hw: 600;
+}
+
+[data-theme="seminar"] {
+  --nh: 0;
+  --nc: 0;
+  --accent: oklch(0.15 0 0);
+  --heading-font: var(--font-newsreader), Georgia, serif;
+  --r: 0;
+  --ht: -0.01em;
+  --hw: 600;
+}
+
+[data-theme="rektorat"] {
+  --nh: 315;
+  --nc: 0.01;
+  --accent: oklch(0.34 0.08 318);
+  --heading-font: var(--font-playfair), Georgia, serif;
+  --r: 0.8;
+  --ht: -0.005em;
+}
+
+[data-theme="kampus"] {
+  --nh: 215;
+  --nc: 0.012;
+  --accent: oklch(0.43 0.08 220);
+  --body-font: var(--font-literata), Georgia, serif;
+  --heading-font: var(--font-literata), Georgia, serif;
+  --ht: -0.01em;
+  --hw: 600;
+}
+
+[data-theme="disertace"] {
+  --nh: 0;
+  --nc: 0;
+  --accent: oklch(0.4 0.14 25);
+  --body-font: var(--font-crimson), Georgia, serif;
+  --heading-font: var(--font-crimson), Georgia, serif;
+  --r: 0.25;
+  --fs: 1.08;
+  --ht: 0em;
+  --hw: 600;
+}
+
+[data-theme="atrium"] {
+  --nh: 45;
+  --nc: 0.016;
+  --accent: oklch(0.47 0.13 38);
+  --heading-font: var(--font-fraunces), Georgia, serif;
+  --r: 1.2;
+  --ht: -0.01em;
+  --hw: 600;
+}
+
+/* "neutralni" = výchozí parametry */
+
 :root {
   color-scheme: light;
 }
 
 body {
   @apply bg-zinc-50 text-zinc-900 antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--heading-font);
 }
 
 /* Číslice stejně široké – odpočet neposkakuje. */

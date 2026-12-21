@@ -15,6 +15,13 @@
       "when": 1797856819203,
       "tag": "0001_swaps",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797895637612,
+      "tag": "0002_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -198,6 +198,13 @@ export const swapOfferTargets = pgTable(
   (t) => [primaryKey({ columns: [t.offerId, t.slotId] }), index("swap_offer_targets_slot_idx").on(t.slotId)],
 );
 
+/** Globální nastavení aplikace (klíč → hodnota), např. vzhled. */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type User = typeof users.$inferSelect;
 export type Exam = typeof exams.$inferSelect;
 export type ExamSlot = typeof examSlots.$inferSelect;

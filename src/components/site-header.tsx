@@ -6,9 +6,9 @@ import { appName } from "@/lib/config";
 export async function SiteHeader() {
   const user = await getCurrentUser();
   return (
-    <header className="border-b border-zinc-200 bg-white">
+    <header className="border-t-[3px] border-b border-t-brand-600 border-b-zinc-200 bg-white">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4 sm:px-6">
-        <Link href="/" className="truncate font-semibold text-zinc-900">
+        <Link href="/" className="font-heading truncate text-lg font-semibold text-zinc-900">
           {appName()}
         </Link>
         {user ? (

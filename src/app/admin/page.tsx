@@ -60,6 +60,7 @@ export default async function AdminPage() {
         <h1 className="text-2xl font-bold tracking-tight">Zkoušky</h1>
         <div className="flex gap-2">
           <ButtonLink href="/admin/users" variant="ghost">Uživatelé</ButtonLink>
+          <ButtonLink href="/admin/settings" variant="ghost">Nastavení</ButtonLink>
           <ButtonLink href="/admin/exams/new">Nová zkouška</ButtonLink>
         </div>
       </div>
