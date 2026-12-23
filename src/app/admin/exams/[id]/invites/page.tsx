@@ -88,7 +88,7 @@ export default async function AdminInvitesPage({ params }: PageProps<"/admin/exa
                         <form action={removeInviteAction}>
                           <input type="hidden" name="examId" value={exam.id} />
                           <input type="hidden" name="inviteId" value={i.id} />
-                          <SubmitButton variant="dangerGhost" size="sm" confirm={`Odebrat ${i.email}?${i.booked ? " (Rezervace zůstane.)" : ""}`}>
+                          <SubmitButton variant="dangerGhost" size="sm" confirm={`Odebrat ${i.email}?${i.booked ? " Jeho termín se zruší." : ""}`}>
                             Odebrat
                           </SubmitButton>
                         </form>

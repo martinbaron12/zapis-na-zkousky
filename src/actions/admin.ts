@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
-import { bookings, examInvites, examSlots, exams } from "@/db/schema";
+import { bookings, examInvites, examSlots, exams, swapOffers, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { adminAssignBooking, adminCancelBooking } from "@/lib/booking";
 import { emailProvider, EmailNotConfiguredError, sendEmailsBulk } from "@/lib/email/send";
@@ -449,6 +449,27 @@ export async function removeInviteAction(formData: FormData): Promise<void> {
   const examId = examIdFrom(formData);
   const inviteId = str(formData, "inviteId");
   if (!isUuid(inviteId)) return;
-  await db.delete(examInvites).where(and(eq(examInvites.id, inviteId), eq(examInvites.examId, examId)));
+  // Odebraný žák přijde i o termín (a otevřenou nabídku na burze) –
+  // po opětovném přidání začíná bez termínu.
+  const cancelledIds = await db.transaction(async (tx) => {
+    const [invite] = await tx
+      .delete(examInvites)
+      .where(and(eq(examInvites.id, inviteId), eq(examInvites.examId, examId)))
+      .returning({ email: examInvites.email });
+    if (!invite) return [];
+    const [user] = await tx.select({ id: users.id }).from(users).where(eq(users.email, invite.email)).limit(1);
+    if (!user) return [];
+    await tx
+      .update(swapOffers)
+      .set({ status: "cancelled" })
+      .where(and(eq(swapOffers.examId, examId), eq(swapOffers.userId, user.id), eq(swapOffers.status, "open")));
+    const cancelled = await tx
+      .update(bookings)
+      .set({ status: "cancelled", cancelledAt: new Date(), cancelledBy: "admin" })
+      .where(and(eq(bookings.examId, examId), eq(bookings.userId, user.id), eq(bookings.status, "active")))
+      .returning({ id: bookings.id });
+    return cancelled.map((b) => b.id);
+  });
+  for (const id of cancelledIds) after(() => notifyBookingCancelledByAdmin(id));
   revalidateExam(examId);
 }
