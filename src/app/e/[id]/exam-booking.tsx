@@ -451,6 +451,24 @@ export function ExamBooking(props: Props) {
                   const disabled =
                     !mounted || isMine || past || full || state !== "open" || !props.canBook || pendingSlot !== null || blockedByOwn ||
                     (Boolean(mySlot) && mySlot!.startsAt <= now);
+                  // Před otevřením zápisu vede termín na odkaz, který zápis zkusí
+                  // při každém načtení – stačí ho obnovit ve chvíli otevření.
+                  if (
+                    (state === "scheduled" || state === "unscheduled") &&
+                    props.canBook && !isMine && !past && !full && !blockedByOwn
+                  ) {
+                    return (
+                      <a
+                        key={slot.id}
+                        href={`/e/${examId}/t/${slot.id}`}
+                        aria-label={`${day.label} ${slot.label}, volno ${free}`}
+                        className="relative flex min-h-16 flex-col items-center justify-center rounded-xl bg-white px-2 py-2 text-center text-zinc-900 shadow-sm ring-1 ring-inset ring-brand-200 transition hover:bg-brand-50 hover:ring-brand-500"
+                      >
+                        <span className="text-sm font-semibold tabular">{slot.label}</span>
+                        <span className="mt-0.5 text-xs">{capacity > 1 ? `Volno ${free}/${capacity}` : "Volno"}</span>
+                      </a>
+                    );
+                  }
                   return (
                     <button
                       key={slot.id}
