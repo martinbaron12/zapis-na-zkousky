@@ -343,6 +343,72 @@ export function ExamBooking(props: Props) {
     return acc + Math.max(0, st.capacity - st.booked);
   }, 0);
 
+  const renderSlot = (day: DayView, slot: SlotView, view: SlotView_) => {
+    const { booked, capacity } = slotState(slot);
+    const isMine = myBooking?.slotId === slot.id;
+    const past = slot.startsAt <= now;
+    const full = booked >= capacity;
+    const free = Math.max(0, capacity - booked);
+    const blockedByOwn = Boolean(myBooking) && !isMine && !win.allowSelfCancel;
+    const disabled =
+      !mounted || isMine || past || full || state !== "open" || !props.canBook || pendingSlot !== null || blockedByOwn ||
+      (Boolean(mySlot) && mySlot!.startsAt <= now);
+    const statusText = isMine ? "Váš" : past ? "Proběhl" : full ? "Obsazeno" : capacity > 1 ? `Volno ${free}/${capacity}` : "Volno";
+    const shape = slotShape[view];
+    const body = (
+      <>
+        <span className={shape.label}>{slot.label}</span>
+        {shape.status ? (
+          <span className={cx(shape.status, isMine && "text-emerald-50")}>
+            {pendingSlot === slot.id ? <Spinner className="size-3.5" /> : statusText}
+          </span>
+        ) : pendingSlot === slot.id ? (
+          <Spinner className="size-3.5" />
+        ) : null}
+      </>
+    );
+    const active = "bg-white text-zinc-900 ring-brand-200 hover:bg-brand-50 hover:ring-brand-500 shadow-sm";
+
+    // Před otevřením zápisu vede termín na odkaz, který zápis zkusí
+    // při každém načtení – stačí ho obnovit ve chvíli otevření.
+    if ((state === "scheduled" || state === "unscheduled") && props.canBook && !isMine && !past && !full && !blockedByOwn) {
+      return (
+        <a
+          key={slot.id}
+          href={`/e/${examId}/t/${slot.id}`}
+          aria-label={`${day.label} ${slot.label}, volno ${free}`}
+          className={cx("relative flex ring-1 ring-inset transition", shape.box, active)}
+        >
+          {body}
+        </a>
+      );
+    }
+    return (
+      <button
+        key={slot.id}
+        type="button"
+        disabled={disabled}
+        onClick={() => book(slot)}
+        aria-label={`${day.label} ${slot.label}${isMine ? ", váš termín" : full ? ", obsazeno" : `, volno ${free}`}`}
+        className={cx(
+          "relative flex ring-1 ring-inset transition",
+          shape.box,
+          isMine
+            ? "bg-emerald-600 text-white ring-emerald-600"
+            : past
+              ? "bg-zinc-50 text-zinc-300 ring-zinc-100"
+              : full
+                ? "bg-zinc-100 text-zinc-400 ring-zinc-200 line-through decoration-zinc-300"
+                : disabled
+                  ? "bg-white text-zinc-500 ring-zinc-200"
+                  : cx(active, "cursor-pointer active:scale-[0.98]"),
+        )}
+      >
+        {body}
+      </button>
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div aria-live="polite" className="space-y-3">
@@ -409,82 +475,7 @@ export function ExamBooking(props: Props) {
           <p className="text-sm text-zinc-500">Termíny zatím nejsou vypsány.</p>
         </Card>
       ) : (
-        <div className="space-y-6">
-          {props.days.map((day) => (
-            <section key={day.key}>
-              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">{day.label}</h3>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {day.slots.map((slot) => {
-                  const { booked, capacity } = slotState(slot);
-                  const isMine = myBooking?.slotId === slot.id;
-                  const past = slot.startsAt <= now;
-                  const full = booked >= capacity;
-                  const free = Math.max(0, capacity - booked);
-                  const blockedByOwn = Boolean(myBooking) && !isMine && !win.allowSelfCancel;
-                  const disabled =
-                    !mounted || isMine || past || full || state !== "open" || !props.canBook || pendingSlot !== null || blockedByOwn ||
-                    (Boolean(mySlot) && mySlot!.startsAt <= now);
-                  // Před otevřením zápisu vede termín na odkaz, který zápis zkusí
-                  // při každém načtení – stačí ho obnovit ve chvíli otevření.
-                  if (
-                    (state === "scheduled" || state === "unscheduled") &&
-                    props.canBook && !isMine && !past && !full && !blockedByOwn
-                  ) {
-                    return (
-                      <a
-                        key={slot.id}
-                        href={`/e/${examId}/t/${slot.id}`}
-                        aria-label={`${day.label} ${slot.label}, volno ${free}`}
-                        className="relative flex min-h-16 flex-col items-center justify-center rounded-xl bg-white px-2 py-2 text-center text-zinc-900 shadow-sm ring-1 ring-inset ring-brand-200 transition hover:bg-brand-50 hover:ring-brand-500"
-                      >
-                        <span className="text-sm font-semibold tabular">{slot.label}</span>
-                        <span className="mt-0.5 text-xs">{capacity > 1 ? `Volno ${free}/${capacity}` : "Volno"}</span>
-                      </a>
-                    );
-                  }
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => book(slot)}
-                      aria-label={`${day.label} ${slot.label}${isMine ? ", váš termín" : full ? ", obsazeno" : `, volno ${free}`}`}
-                      className={cx(
-                        "relative flex min-h-16 flex-col items-center justify-center rounded-xl px-2 py-2 text-center ring-1 ring-inset transition",
-                        isMine
-                          ? "bg-emerald-600 text-white ring-emerald-600"
-                          : past
-                            ? "bg-zinc-50 text-zinc-300 ring-zinc-100"
-                            : full
-                              ? "bg-zinc-100 text-zinc-400 ring-zinc-200 line-through decoration-zinc-300"
-                              : disabled
-                                ? "bg-white text-zinc-500 ring-zinc-200"
-                                : "bg-white text-zinc-900 ring-brand-200 hover:bg-brand-50 hover:ring-brand-500 active:scale-[0.98] cursor-pointer shadow-sm",
-                      )}
-                    >
-                      <span className="text-sm font-semibold tabular">{slot.label}</span>
-                      <span className={cx("mt-0.5 text-xs", isMine ? "text-emerald-50" : "")}>
-                        {pendingSlot === slot.id ? (
-                          <Spinner className="size-3.5" />
-                        ) : isMine ? (
-                          "Váš"
-                        ) : past ? (
-                          "Proběhl"
-                        ) : full ? (
-                          "Obsazeno"
-                        ) : capacity > 1 ? (
-                          `Volno ${free}/${capacity}`
-                        ) : (
-                          "Volno"
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
+        <SlotViews days={props.days} renderSlot={renderSlot} />
       )}
     </div>
   );
@@ -539,4 +530,136 @@ function StatusPanel({
     return <Alert tone="blue">Čas otevření zápisu zatím nebyl stanoven.</Alert>;
   }
   return <Alert tone="amber">Zápis je uzavřen.</Alert>;
+}
+
+type SlotView_ = "grid" | "list" | "week" | "compact";
+
+const VIEWS: { id: SlotView_; label: string }[] = [
+  { id: "grid", label: "Mřížka" },
+  { id: "list", label: "Seznam" },
+  { id: "week", label: "Kalendář" },
+  { id: "compact", label: "Kompaktní" },
+];
+
+const slotShape: Record<SlotView_, { box: string; label: string; status: string | null }> = {
+  grid: {
+    box: "min-h-16 flex-col items-center justify-center rounded-xl px-2 py-2 text-center",
+    label: "text-sm font-semibold tabular",
+    status: "mt-0.5 text-xs",
+  },
+  list: {
+    box: "w-full items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-left",
+    label: "text-sm font-semibold tabular",
+    status: "text-sm",
+  },
+  week: {
+    box: "w-full flex-col items-center rounded-lg px-2 py-1.5 text-center",
+    label: "text-sm font-semibold tabular",
+    status: "text-xs",
+  },
+  compact: {
+    box: "h-8 items-center justify-center gap-1 rounded-full px-3",
+    label: "text-xs font-semibold tabular",
+    status: null,
+  },
+};
+
+const VIEW_KEY = "slot-view";
+const viewListeners = new Set<() => void>();
+const isView = (v: unknown): v is SlotView_ => VIEWS.some((x) => x.id === v);
+
+function readView(): SlotView_ {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    return isView(v) ? v : "grid";
+  } catch {
+    return "grid";
+  }
+}
+
+function writeView(v: SlotView_) {
+  try {
+    localStorage.setItem(VIEW_KEY, v);
+  } catch {
+    // soukromý režim apod. – volba platí jen do obnovení
+  }
+  viewListeners.forEach((l) => l());
+}
+
+function subscribeView(l: () => void) {
+  viewListeners.add(l);
+  window.addEventListener("storage", l);
+  return () => {
+    viewListeners.delete(l);
+    window.removeEventListener("storage", l);
+  };
+}
+
+/** Termíny v různých zobrazeních; volba se pamatuje v prohlížeči. */
+function SlotViews({
+  days,
+  renderSlot,
+}: {
+  days: DayView[];
+  renderSlot: (day: DayView, slot: SlotView, view: SlotView_) => React.ReactNode;
+}) {
+  const view = useSyncExternalStore(subscribeView, readView, () => "grid" as const);
+
+  return (
+    <div>
+      <div className="mb-4 flex justify-end">
+        <div role="radiogroup" aria-label="Zobrazení termínů" className="inline-flex rounded-lg bg-zinc-100 p-0.5 text-xs">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="radio"
+              aria-checked={view === v.id}
+              onClick={() => writeView(v.id)}
+              className={cx(
+                "rounded-md px-2.5 py-1 font-medium transition",
+                view === v.id ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-900",
+              )}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {view === "week" ? (
+        <div className="-mx-4 overflow-x-auto px-4 pb-2">
+          <div className="grid auto-cols-[minmax(8.5rem,1fr)] grid-flow-col gap-3">
+            {days.map((day) => (
+              <section key={day.key} className="min-w-0">
+                <h3 className="mb-2 border-b border-zinc-200 pb-1.5 text-xs font-semibold text-zinc-500 first-letter:uppercase">
+                  {day.label}
+                </h3>
+                <div className="space-y-1.5">{day.slots.map((slot) => renderSlot(day, slot, "week"))}</div>
+              </section>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className={view === "compact" ? "space-y-4" : "space-y-6"}>
+          {days.map((day) => (
+            <section key={day.key}>
+              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">{day.label}</h3>
+              <div
+                className={
+                  view === "list"
+                    ? "max-w-xl space-y-1.5"
+                    : view === "compact"
+                      ? "flex flex-wrap gap-1.5"
+                      : "grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+                }
+              >
+                {day.slots.map((slot) => renderSlot(day, slot, view))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
