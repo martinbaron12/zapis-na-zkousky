@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Spinner } from "@/components/form-controls";
 import { Alert, Button, Card, buttonClass, cx } from "@/components/ui";
 import { googleCalendarUrl } from "@/lib/calendar";
+import { formatCountdown, measureOffset } from "@/lib/client-clock";
+import { confirmDialog } from "@/components/confirm-dialog";
 import { registrationState, type RegistrationState } from "@/lib/registration";
 
 export interface SlotView {
@@ -51,35 +53,6 @@ interface LiveData {
 }
 
 type Message = { tone: "green" | "red" | "amber" | "blue"; text: string; loginLink?: boolean } | null;
-
-/** Odhad posunu hodin klienta vůči serveru (ms). Více vzorků, bereme ten s nejkratším RTT. */
-async function measureOffset(): Promise<{ offset: number; rtt: number } | null> {
-  let best: { offset: number; rtt: number } | null = null;
-  for (let i = 0; i < 4; i++) {
-    try {
-      const t0 = performance.now();
-      const d0 = Date.now();
-      const res = await fetch(`/api/time?_=${d0}`, { cache: "no-store" });
-      const { now } = (await res.json()) as { now: number };
-      const rtt = performance.now() - t0;
-      const offset = now - (d0 + rtt / 2);
-      if (!best || rtt < best.rtt) best = { offset, rtt };
-    } catch {
-      // ignorujeme – zkusíme další vzorek
-    }
-  }
-  return best;
-}
-
-function formatCountdown(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const d = Math.floor(total / 86400);
-  const h = Math.floor((total % 86400) / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return d > 0 ? `${d} d ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
-}
 
 function Countdown({ target, offset }: { target: number; offset: number }) {
   const [now, setNow] = useState(() => Date.now() + offset);
@@ -282,7 +255,7 @@ export function ExamBooking(props: Props) {
     if (pendingSlot) return;
     if (myBooking && myBooking.slotId !== slot.id) {
       if (!win.allowSelfCancel) return;
-      if (!window.confirm(`Přesunout termín na ${props.slotLabels[slot.id] ?? slot.label}?`)) return;
+      if (!(await confirmDialog(`Přesunout termín na ${props.slotLabels[slot.id] ?? slot.label}?`, { confirmText: "Přesunout" }))) return;
     }
     setPendingSlot(slot.id);
     setMessage(null);
@@ -340,7 +313,7 @@ export function ExamBooking(props: Props) {
   };
 
   const cancel = async () => {
-    if (!window.confirm("Opravdu zrušit termín?")) return;
+    if (!(await confirmDialog("Opravdu zrušit termín?", { confirmText: "Zrušit termín", danger: true }))) return;
     setCancelling(true);
     setMessage(null);
     try {

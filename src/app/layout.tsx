@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ConfirmHost } from "@/components/confirm-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { getTheme } from "@/lib/settings";
 import { fontVariables } from "./fonts";
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10">{children}</main>
+        <ConfirmHost />
       </body>
     </html>
   );

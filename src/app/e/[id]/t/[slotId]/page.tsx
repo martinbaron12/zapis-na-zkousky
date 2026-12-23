@@ -10,7 +10,8 @@ import { requireUser } from "@/lib/auth";
 import { bookSlot } from "@/lib/booking";
 import { isUuid } from "@/lib/ids";
 import { notifyBookingConfirmed } from "@/lib/notify";
-import { formatDateLong, formatDateTime, formatTime } from "@/lib/time";
+import { formatDateLong, formatDateTime, formatTime, nowMs } from "@/lib/time";
+import { OpeningClock } from "./opening-clock";
 
 export const metadata: Metadata = { title: "Zápis na termín" };
 
@@ -62,6 +63,7 @@ export default async function SlotLinkPage({ params }: PageProps<"/e/[id]/t/[slo
             Pak tuto stránku obnovte a termín se zapíše.
           </p>
         ) : null}
+        {notOpen ? <OpeningClock opensAt={info?.opensAt?.getTime() ?? null} serverNow={nowMs()} /> : null}
         <div className="mt-6 flex flex-wrap gap-2">
           {notOpen ? (
             <a

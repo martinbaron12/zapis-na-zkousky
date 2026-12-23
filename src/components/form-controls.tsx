@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { confirmDialog } from "./confirm-dialog";
 import { buttonClass } from "./ui";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost" | "success" | "dangerGhost";
@@ -33,8 +34,16 @@ export function SubmitButton({
       aria-busy={pending}
       className={buttonClass(variant, size, className)}
       onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) {
+        if (confirm) {
+          // Odeslání až po potvrzení v modálním okně.
           e.preventDefault();
+          const button = e.currentTarget;
+          void confirmDialog(confirm, {
+            confirmText: typeof children === "string" ? children : "Potvrdit",
+            danger: variant === "danger" || variant === "dangerGhost",
+          }).then((ok) => {
+            if (ok) button.form?.requestSubmit(button);
+          });
           return;
         }
         onClick?.(e);

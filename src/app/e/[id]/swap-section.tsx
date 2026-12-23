@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/confirm-dialog";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner } from "@/components/form-controls";
@@ -77,8 +78,8 @@ export function SwapSection({ examId, slotLabels, mySlotId, myOffer, incoming, o
             variant="success"
             size="sm"
             disabled={busy !== null}
-            onClick={() => {
-              if (!window.confirm(`Vyměnit váš termín za ${slotLabels[offer.fromSlotId]}?`)) return;
+            onClick={async () => {
+              if (!(await confirmDialog(`Vyměnit váš termín za ${slotLabels[offer.fromSlotId]}?`, { confirmText: "Vyměnit" }))) return;
               void run(offer.id, `/api/exams/${examId}/swaps/accept`, { offerId: offer.id }, "Termín vyměněn. Potvrzení přijde e-mailem.");
             }}
           >

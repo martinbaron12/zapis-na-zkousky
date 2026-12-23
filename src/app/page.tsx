@@ -13,7 +13,9 @@ export default async function HomePage() {
     return (
       <div className="flex flex-col items-center py-24 text-center">
         <h1 className="text-3xl font-bold tracking-tight">{appName()}</h1>
-        <ButtonLink href="/login" size="lg" className="mt-8">Přihlásit se</ButtonLink>
+        <ButtonLink href="/login" size="lg" className="mt-8">
+          Přihlásit se
+        </ButtonLink>
       </div>
     );
   }
@@ -32,7 +34,10 @@ export default async function HomePage() {
     <div className="space-y-10">
       {!user.name ? (
         <p className="text-sm text-zinc-600">
-          <Link href="/profile" className="font-medium text-zinc-900 underline">Doplňte své jméno</Link>, ať vás vyučující pozná.
+          <Link href="/profile" className="font-medium text-zinc-900 underline">
+            Doplňte své jméno
+          </Link>
+          , ať vás vyučující pozná.
         </p>
       ) : null}
 
@@ -57,23 +62,25 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section>
-        <h2 className="mb-3 text-sm font-medium text-zinc-500">Zkoušky</h2>
-        {toBook.length === 0 ? (
-          <p className="text-sm text-zinc-400">Žádné.</p>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {toBook.map((e) => (
-              <Link key={e.id} href={`/e/${e.id}`}>
-                <Card className="flex h-full items-center justify-between gap-3 transition hover:ring-zinc-300">
-                  <p className="font-semibold">{e.title}</p>
-                  <RegistrationBadge exam={e} now={now} />
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
+      {toBook.length === 0 && upcoming.length > 0 ? null : (
+        <section>
+          <h2 className="mb-3 text-sm font-medium text-zinc-500">Zkoušky</h2>
+          {toBook.length === 0 ? (
+            <p className="text-sm text-zinc-400">Žádné.</p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {toBook.map((e) => (
+                <Link key={e.id} href={`/e/${e.id}`}>
+                  <Card className="flex h-full items-center justify-between gap-3 transition hover:ring-zinc-300">
+                    <p className="font-semibold">{e.title}</p>
+                    <RegistrationBadge exam={e} now={now} />
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {history.length > 0 ? (
         <section>
@@ -82,7 +89,9 @@ export default async function HomePage() {
             {history.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                 <div>
-                  <Link href={`/e/${b.examId}`} className="font-medium hover:underline">{b.examTitle}</Link>
+                  <Link href={`/e/${b.examId}`} className="font-medium hover:underline">
+                    {b.examTitle}
+                  </Link>
                   <span className="ml-2 text-zinc-500 tabular">
                     {formatDateLong(b.startsAt)}, {formatTime(b.startsAt)}
                   </span>
