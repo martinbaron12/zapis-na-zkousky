@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { RegistrationBadge } from "@/components/registration-badge";
 import { Badge, ButtonLink, Card } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
@@ -16,6 +17,9 @@ export default async function HomePage() {
       </div>
     );
   }
+
+  // Admin nemá žákovský přehled – jde rovnou do administrace.
+  if (user.role === "admin") redirect("/admin");
 
   const { myBookings, available } = await getStudentDashboard(user);
   const now = new Date();
